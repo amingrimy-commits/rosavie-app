@@ -1725,7 +1725,7 @@ var RV_LAG={ev:[],stall:[],last:0,vis:0};
 var RV_FNS={};
 (function(){
   if(typeof window==='undefined')return;
-  var NAMES=['rvPLApply','rvThumbScan','rvObserverResume','rvObserverPause','addBrand','rvAddRowObj','hydrateRowFromDoc','clearAllPlaceholders',"accLoad", "accLoadBrands", "accLoadOrders", "accOpenItem", "accOpenMerge", "accOpenReturn", "accReload", "accRender", "accRenderBg", "accRenderBrandMerge", "accRenderBrandView", "accRenderBrands", "accRenderHome", "accRenderInvForm", "accRenderInvView", "accRenderInvoices", "accRenderItemView", "accRenderItems", "accRenderLines", "accRenderParties", "accRenderPartyEdit", "accRenderPartyView", "accRenderPayForm", "accRenderReport", "accRenderReturnForm", "accUpdateTotals", "accViewAllowed", "addNotif", "addSendMediaFiles", "autoBackupCheck", "autoNotifyFromStatEl", "buildCaptionData", "cgBrandCheck", "cgBrandCheck0", "cgBrandCountryApply", "cgBrandCountryNote", "cgBrandCountrySave", "cgBrandEnsureRegistry", "cgBrandObjOf", "cgBrandParts", "cgCanonBrand", "cgCountryChipSet", "cgFetchBigForEdit", "cgFindPublished", "cgOpenPublished", "cgPublishedChannels", "cgPublishedNotice", "cgRegBrandList", "cgStockAddClose", "cgStockAddOpen", "cgStockAddSubmit", "cgStockHint", "checkArchive", "checkDeliveryTimers", "loadProductForEdit", "preloadAll", "render", "renderArchive", "renderCart", "renderCgColorListUI", "renderCgPatternChips", "renderCgSizePriceList", "renderCgTypeChips", "renderConfirmedOrdersList", "renderCustomerDetail", "renderCustomerList", "renderCustomers2", "renderDiscountCodesList", "renderFxCard", "renderGenericPDF", "renderHistory", "renderHoodDatalist", "renderInvItems", "renderInvNumBadge", "renderInvoiceWithReceiptPDF", "renderJalaliCal", "renderNotifs", "renderOrderForm", "renderOrderSummary", "renderOrdersList", "renderP13SubtypeChips", "renderP1SubtypeChips", "renderP4SubtypeChips", "renderPDF", "renderPriceExcelPreview", "renderProductPage", "renderProductSearchResults", "renderReport", "renderReviewsAdminList", "renderSendMediaList", "renderSubNavAndOpen", "renderSupportMsgList", "renderTaskVoiceUI", "renderTeamTaskList", "renderVipList", "rvFlushScan", "rvHealAll", "rvPLRender", "rvRender", "rvRenderPanel", "rvRenderUpdateModal", "rvRunLoader", "rvTick", "rvUpdateTop", "rvWatchdog", "setCgCat", "setCgCountry", "setCgFreeSizeRange", "setCgP13Group", "setCgP1Group", "setCgP4Group", "setCgPantyFreeSizeRange", "setCgSaleType", "setCgSleepSize", "setCgSpMode", "setCgType", "showCaptionPreview", "stkPick", "stkSearch", "updateFabricTagsUI", "updateHomeContentWidget", "updateHomeTelegramWidgets", "updateLiveClock", "updateSizeFieldVisibility"];
+  var NAMES=['rvCheckEl','rvPLApply','rvThumbScan','rvObserverResume','rvObserverPause','addBrand','rvAddRowObj','hydrateRowFromDoc','clearAllPlaceholders',"accLoad", "accLoadBrands", "accLoadOrders", "accOpenItem", "accOpenMerge", "accOpenReturn", "accReload", "accRender", "accRenderBg", "accRenderBrandMerge", "accRenderBrandView", "accRenderBrands", "accRenderHome", "accRenderInvForm", "accRenderInvView", "accRenderInvoices", "accRenderItemView", "accRenderItems", "accRenderLines", "accRenderParties", "accRenderPartyEdit", "accRenderPartyView", "accRenderPayForm", "accRenderReport", "accRenderReturnForm", "accUpdateTotals", "accViewAllowed", "addNotif", "addSendMediaFiles", "autoBackupCheck", "autoNotifyFromStatEl", "buildCaptionData", "cgBrandCheck", "cgBrandCheck0", "cgBrandCountryApply", "cgBrandCountryNote", "cgBrandCountrySave", "cgBrandEnsureRegistry", "cgBrandObjOf", "cgBrandParts", "cgCanonBrand", "cgCountryChipSet", "cgFetchBigForEdit", "cgFindPublished", "cgOpenPublished", "cgPublishedChannels", "cgPublishedNotice", "cgRegBrandList", "cgStockAddClose", "cgStockAddOpen", "cgStockAddSubmit", "cgStockHint", "checkArchive", "checkDeliveryTimers", "loadProductForEdit", "preloadAll", "render", "renderArchive", "renderCart", "renderCgColorListUI", "renderCgPatternChips", "renderCgSizePriceList", "renderCgTypeChips", "renderConfirmedOrdersList", "renderCustomerDetail", "renderCustomerList", "renderCustomers2", "renderDiscountCodesList", "renderFxCard", "renderGenericPDF", "renderHistory", "renderHoodDatalist", "renderInvItems", "renderInvNumBadge", "renderInvoiceWithReceiptPDF", "renderJalaliCal", "renderNotifs", "renderOrderForm", "renderOrderSummary", "renderOrdersList", "renderP13SubtypeChips", "renderP1SubtypeChips", "renderP4SubtypeChips", "renderPDF", "renderPriceExcelPreview", "renderProductPage", "renderProductSearchResults", "renderReport", "renderReviewsAdminList", "renderSendMediaList", "renderSubNavAndOpen", "renderSupportMsgList", "renderTaskVoiceUI", "renderTeamTaskList", "renderVipList", "rvFlushScan", "rvHealAll", "rvPLRender", "rvRender", "rvRenderPanel", "rvRenderUpdateModal", "rvRunLoader", "rvTick", "rvUpdateTop", "rvWatchdog", "setCgCat", "setCgCountry", "setCgFreeSizeRange", "setCgP13Group", "setCgP1Group", "setCgP4Group", "setCgPantyFreeSizeRange", "setCgSaleType", "setCgSleepSize", "setCgSpMode", "setCgType", "showCaptionPreview", "stkPick", "stkSearch", "updateFabricTagsUI", "updateHomeContentWidget", "updateHomeTelegramWidgets", "updateLiveClock", "updateSizeFieldVisibility"];
   function pageId(){try{var p=document.querySelector('.pg.on');return p?(p.id||'?'):'-';}catch(e){return '?';}}
   function install(){
     NAMES.forEach(function(n){
@@ -1862,11 +1862,19 @@ function rvFlushScan(){
   if(RV_SCAN_Q.size&&!RV_SCAN_T)RV_SCAN_T=setTimeout(rvFlushScan,60);
   rvUpdateTop();
 }
+var RV_UT_LAST=0,RV_UT_T=null;
 function rvUpdateTop(){
+  // کندی: قبلاً اینجا برای هر المانِ «در حال بارگذاری» el.getClientRects() صدا زده می‌شد؛ این کار هر بار کلِ صفحه رو مجبور به محاسبه‌ی چیدمان می‌کرد
+  // (تو گزارشِ مبینا ۹۰۰ میلی‌ثانیه تا ۵ ثانیه برای هر بار). حالا بدونِ چیدمان و حداکثر ۱ بار در هر ~۷۰۰ میلی‌ثانیه بررسی می‌کنیم.
+  var now=Date.now();
+  if(now-RV_UT_LAST<700){if(!RV_UT_T)RV_UT_T=setTimeout(function(){RV_UT_T=null;rvUpdateTop();},750);return;}
+  RV_UT_LAST=now;
   var n=0;
   RV_SPIN_SET.forEach(function(el){
-    if(!document.body.contains(el)){RV_SPIN_SET.delete(el);return;}
-    if(el.getClientRects().length>0)n++;
+    if(!el.isConnected){RV_SPIN_SET.delete(el);return;}
+    var pg=el.closest&&el.closest('.pg');if(pg&&!pg.classList.contains('on'))return;
+    if(el.closest&&el.closest('[hidden],[style*="display:none"],[style*="display: none"]'))return;
+    n++;
   });
   var busy=n>0||Object.keys(RVLOAD).some(function(k){return RVLOAD[k].status==='loading'&&!RVLOAD[k].manual;});
   var top=document.getElementById('RV_TOPBAR');if(top)top.classList.toggle('on',busy);
@@ -13019,10 +13027,7 @@ function rvPLApply(docs){
       else{var bid=blk.id.slice(1);by[tab][bn].forEach(function(r){rvAddRowObj(bid,tab,r);});save();}
     });
   });
-  clearTimeout(window.__rvTS);window.__rvTS=setTimeout(rvThumbScan,160);
-}
-function rvPLDrainP(){
-  return new Promise(function(res){(function chk(){if(!(RVPL.applyQ>0)){res();return;}setTimeout(chk,40);})();});
+  setTimeout(rvThumbScan,60);
 }
 function rvPLStart(attempt){
   // ردیف‌های قبلی (از تلاشِ قبلی) نگه داشته می‌شن؛ فقط فرم‌های خالیِ موقتِ خطا برداشته می‌شن
@@ -13034,22 +13039,7 @@ function rvPLStart(attempt){
   function flush(){
     var batch=[];
     while(nextApply<slots.length&&slots[nextApply].state!=='wait'){var s=slots[nextApply++];if(s.state==='ready'&&!RVPL.shown[s.id]){RVPL.shown[s.id]=1;batch.push(s);}}
-    if(batch.length){
-      if(!applyPaused){applyPaused=true;rvObserverPause();}
-      // کندی/هنگِ شروع: قبلاً همه‌ی محصولات (مثلاً ۲۶۰ تا) تو یه تکه‌ی پشت‌سرهم ساخته می‌شدن و تا چند ثانیه نه کیبورد جواب می‌داد نه لمس.
-      // حالا ۱۲ تا ۱۲ تا ساخته می‌شن و بینِ هر تکه به مرورگر فرصت می‌دیم؛ ترتیبِ ساخته‌شدن همونه و «لود تموم شد» هم صبر می‌کنه تا همه‌شون بیان.
-      var CH=12,parts=[];
-      for(var ci=0;ci<batch.length;ci+=CH)parts.push(batch.slice(ci,ci+CH));
-      parts.forEach(function(part,pi){
-        if(pi===0&&!(RVPL.applyQ>0)){rvPLApply(part);return;}
-        RVPL.applyQ=(RVPL.applyQ||0)+1;
-        RVPL.chainP=(RVPL.chainP||Promise.resolve()).then(function(){
-          return new Promise(function(res){
-            setTimeout(function(){try{rvPLApply(part);}catch(e){console.error('rvPLApply chunk',e);}RVPL.applyQ--;res();},8);
-          });
-        });
-      });
-    }
+    if(batch.length){if(!applyPaused){applyPaused=true;rvObserverPause();}rvPLApply(batch);}
   }
   function resolveSlot(s,res){
     if(s.state!=='wait')return;
@@ -13124,8 +13114,6 @@ function rvPLStart(attempt){
   }).then(function(){
     if(attempt!==PRODLOAD_ATTEMPT)return;
     flush();
-    return rvPLDrainP().then(function(){
-    if(attempt!==PRODLOAD_ATTEMPT)return;
     rvObserverResume();clearAllPlaceholders();
     TABS.forEach(function(t){var box=document.getElementById('BB-'+t);if(box&&!box.querySelector('.bb'))addBrand(t);});
     window.RV_HYDRATED_FS=true;
@@ -13137,7 +13125,6 @@ function rvPLStart(attempt){
     try{var _sb=document.getElementById('STKSRCH');if(_sb&&_sb.value.trim())stkSearch(_sb.value);}catch(_e){}
     rvLoaderOk('products');rvPLRender(true);
     setTimeout(function(){save();preloadAll(function(){});checkArchive();renderVipList();},200);
-    });
   }).catch(function(e){
     if(e&&e.code==='cancelled')return;
     console.error('rvPLStart error',e);
