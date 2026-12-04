@@ -1775,6 +1775,8 @@ function rvPerfLines(L){
   L.push('قفل‌شدن‌های صفحه (>500ms): '+(RV_LAG.stall.length?RV_LAG.stall.slice().sort(function(a,b){return b.ms-a.ms;}).slice(0,8).map(function(x){return fmtT(x.t)+' '+x.ms+'ms صفحه:'+x.pg;}).join(' || '):'هیچ (تا الان)'));
   L.push('کندترین توابع (جمعِ زمان | بیشترین | تعداد): '+(function(){var k=Object.keys(RV_FNS).sort(function(a,b){return RV_FNS[b].tot-RV_FNS[a].tot;}).slice(0,10);return k.length?k.map(function(n){var r=RV_FNS[n];return n+' '+Math.round(r.tot)+'ms | '+Math.round(r.max)+'ms ('+r.pg+') | '+r.c+'x';}).join(' || '):'هنوز چیزی ثبت نشده';})());
   L.push('تابع‌های بیشتر از ۲۰۰ میلی‌ثانیه (جدید‌ترین‌ها): '+((RV_LAG.fn&&RV_LAG.fn.length)?RV_LAG.fn.slice(-8).map(function(x){return fmtT(x.t)+' '+x.fn+' '+x.ms+'ms صفحه:'+x.pg;}).join(' || '):'هیچ'));
+  L.push('عملکرد | المان‌های «در حال لود»: در مجموعه '+sec(function(){return RV_SPIN_SET.size;})+' | با کلاس rv-loading در صفحه '+sec(function(){return document.querySelectorAll('.rv-loading').length;})+' | نمونه‌ی متن‌ها: '+sec(function(){var seen={},out=[];var a=document.querySelectorAll('.rv-loading');for(var i=0;i<a.length&&out.length<5;i++){var tx=(a[i].textContent||'').replace(/\s+/g,' ').trim().slice(0,40);if(tx&&!seen[tx]){seen[tx]=1;out.push(tx);}}return out.join(' | ');}));
+  L.push('عملکرد | المان‌های «در حال بارگذاری»: در مجموعه '+sec(function(){return RV_SPIN_SET.size;})+' | با کلاسِ rv-loading توی صفحه '+sec(function(){return document.querySelectorAll('.rv-loading').length;}));
   L.push('عملکرد | حافظه‌ی جاوااسکریپت: '+sec(function(){return performance.memory?(mb(performance.memory.usedJSHeapSize)+' از سقفِ '+mb(performance.memory.jsHeapSizeLimit)):'(این مرورگر گزارش نمی‌دهد)';})+' | رم گوشی: '+sec(function(){return navigator.deviceMemory?navigator.deviceMemory+'GB':'؟';}));
 }
 function rvReportText(){
@@ -1862,20 +1864,26 @@ function rvFlushScan(){
   if(RV_SCAN_Q.size&&!RV_SCAN_T)RV_SCAN_T=setTimeout(rvFlushScan,60);
   rvUpdateTop();
 }
-var RV_UT_LAST=0,RV_UT_T=null;
+var RV_UT_LAST=0,RV_UT_T=null,RV_UT_PRUNE=0;
 function rvUpdateTop(){
-  // کندی: قبلاً اینجا برای هر المانِ «در حال بارگذاری» el.getClientRects() صدا زده می‌شد؛ این کار هر بار کلِ صفحه رو مجبور به محاسبه‌ی چیدمان می‌کرد
-  // (تو گزارشِ مبینا ۹۰۰ میلی‌ثانیه تا ۵ ثانیه برای هر بار). حالا بدونِ چیدمان و حداکثر ۱ بار در هر ~۷۰۰ میلی‌ثانیه بررسی می‌کنیم.
+  // کندی: نسخه‌های قبلی اینجا یا getClientRects می‌زدن (اجبارِ محاسبه‌ی چیدمان) یا یه querySelector با انتخاب‌گرِ پیچیده روی کلِ صفحه؛ تو گزارشِ مبینا هر بار ~۷۰۰ میلی‌ثانیه طول می‌کشید.
+  // حالا هیچ جستجویی تو DOM نمی‌کنیم: فقط ۲۵ تا از آخرین المان‌های «در حال بارگذاری» رو با چکِ سبک (کلاسِ صفحه) نگاه می‌کنیم. حداکثر هر ~۷۰۰ میلی‌ثانیه یک بار.
   var now=Date.now();
   if(now-RV_UT_LAST<700){if(!RV_UT_T)RV_UT_T=setTimeout(function(){RV_UT_T=null;rvUpdateTop();},750);return;}
   RV_UT_LAST=now;
+  if(now-RV_UT_PRUNE>30000){RV_UT_PRUNE=now;RV_SPIN_SET.forEach(function(el){if(!el.isConnected)RV_SPIN_SET.delete(el);});}
   var n=0;
-  RV_SPIN_SET.forEach(function(el){
-    if(!el.isConnected){RV_SPIN_SET.delete(el);return;}
-    var pg=el.closest&&el.closest('.pg');if(pg&&!pg.classList.contains('on'))return;
-    if(el.closest&&el.closest('[hidden],[style*="display:none"],[style*="display: none"]'))return;
-    n++;
-  });
+  if(RV_SPIN_SET.size){
+    var last=[];
+    RV_SPIN_SET.forEach(function(el){last.push(el);if(last.length>25)last.shift();});
+    for(var q=0;q<last.length&&!n;q++){
+      var el=last[q];
+      if(!el.isConnected)continue;
+      var pg=el.closest&&el.closest('.pg');
+      if(pg&&!pg.classList.contains('on'))continue;
+      n=1;
+    }
+  }
   var busy=n>0||Object.keys(RVLOAD).some(function(k){return RVLOAD[k].status==='loading'&&!RVLOAD[k].manual;});
   var top=document.getElementById('RV_TOPBAR');if(top)top.classList.toggle('on',busy);
 }
